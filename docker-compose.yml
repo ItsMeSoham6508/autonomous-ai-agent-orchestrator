@@ -19,7 +19,7 @@ services:
       - valkey-data:/data/
 
   postgres:
-    image: postgres
+    image: pgvector/pgvector:pg18-trixie
     container_name: aiplatform-db
     restart: unless-stopped
     environment:

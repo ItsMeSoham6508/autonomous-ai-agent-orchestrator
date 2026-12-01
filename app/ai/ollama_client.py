@@ -1,11 +1,12 @@
+import json
 import os
+from datetime import date
 from typing import List, override
-import httpx
 from ollama import ChatResponse, chat
 from pydantic import BaseModel
 from app.ai.config_parser import config_save
 from app.ai.llm_client import LLMClient
-from app.enums.tool import Tool
+from app.ai_tools.tool import Tool
 
 class ToolResponse(BaseModel):
     tools_needed: List[Tool]
@@ -22,18 +23,35 @@ class OllamaClient(LLMClient):
 
     @override
     async def generate_response(self, inputs):
-        self.history.append({"role": "user", "content": inputs["prompt"]})
-        tools_needed = await self.desire_run_tool(inputs['prompt'], self.history)
+        tools_needed: str = await self.desire_run_tool(inputs['prompt'], inputs['prompt'])
+        tools_needed: dict[str, List[Tool]] = json.loads(tools_needed)
+        tool_results = []
+        for tool in tools_needed['tools_needed']:
+            tool_result = await self.run_tool(Tool(tool), inputs['prompt'])
+            tool_results.append(tool_result)
+
+        messages = [
+            {
+                "role": "system",
+                "content": f"{self.role}\n{self.instructions}\n" + f"Current date: {date.today().isoformat()}. " + "Use supplied search results for current events; do not reject " + "them only because they are newer than your training data."
+            },
+            *self.history,
+            {
+                "role": "user",
+                "content": f"Question: {inputs['prompt']}\n" + f"Search results: {json.dumps(tool_results)}"
+                
+            },
+        ]
 
         response: ChatResponse = chat(
             model=self.model,
-            messages=self.history,
+            messages=messages,
             options={
                 "temperature": 0.7,
                 "top_p": 0.8,
                 "top_k": 20,
                 "repeat_penalty": 1.05,
-                "num_ctx": 16384
+                "num_ctx": 4096
             }
         )
         if not response:
@@ -67,6 +85,7 @@ class OllamaClient(LLMClient):
             ],
             format=ToolResponse.model_json_schema()
         )
+        print(tool_response.message.content)
         return tool_response.message.content
 
         

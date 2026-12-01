@@ -1,7 +1,7 @@
 from abc import ABC, abstractmethod
 
 from app.ai_tools.search_engine import Search
-from app.enums.tool import Tool
+from app.ai_tools.tool import Tool
 
 
 class LLMClient(ABC):
@@ -17,11 +17,10 @@ class LLMClient(ABC):
     async def generate_response(self, inputs):
         pass
 
-    @abstractmethod
     async def run_tool(self, tool_type: Tool, inputs):
         if (tool_type == Tool.WEB_SEARCH):
             search = Search()
-            results = search.search_json_format(inputs['query'])
+            results = await search.search_json_format(inputs['query'])
             return results
 
     @abstractmethod

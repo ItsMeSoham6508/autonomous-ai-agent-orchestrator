@@ -1,6 +1,6 @@
 from sqlalchemy import select
 
-from app.database.session import SessionLocal
+from app.repository.session import SessionLocal
 from app.models import Application
 
 

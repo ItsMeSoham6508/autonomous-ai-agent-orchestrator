@@ -8,11 +8,11 @@ load_dotenv()
 
 database_url = URL.create(
     drivername="postgresql+psycopg2",
-    database=os.environ["DB_NAME"],
-    username=os.environ["DB_USER"],
-    port=int(os.environ["DB_PORT"]),
-    password=os.environ["DB_PASSWORD"],
-    host=os.environ["DB_HOST"],
+    database=os.getenv("DB_NAME"),
+    username=os.getenv("DB_USER"),
+    port=int(os.getenv("DB_PORT")),
+    password=os.getenv("DB_PASSWORD"),
+    host=os.getenv("DB_HOST"),
 )
 
 engine = create_engine(database_url)

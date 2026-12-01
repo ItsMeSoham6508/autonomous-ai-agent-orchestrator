@@ -4,3 +4,4 @@ httpx
 psycopg2-binary
 SQLAlchemy
 ollama
+python-multipart
